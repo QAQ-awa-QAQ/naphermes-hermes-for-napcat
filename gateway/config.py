@@ -300,6 +300,7 @@ class Platform(Enum):
     BLUEBUBBLES = "bluebubbles"
     QQBOT = "qqbot"
     YUANBAO = "yuanbao"
+    NAPCAT = "napcat"
     RELAY = "relay"  # generic relay adapter fronted by the connector (EXPERIMENTAL)
     @classmethod
     def _missing_(cls, value):
@@ -856,6 +857,7 @@ _PLATFORM_CONNECTED_CHECKERS: dict[Platform, Callable[[PlatformConfig], bool]] =
     Platform.QQBOT: lambda cfg: bool(
         cfg.extra.get("app_id") and cfg.extra.get("client_secret")
     ),
+    Platform.NAPCAT: lambda cfg: bool(cfg.extra.get("napcat_url")),
     Platform.YUANBAO: lambda cfg: bool(
         cfg.extra.get("app_id") and cfg.extra.get("app_secret")
     ),
@@ -2447,6 +2449,43 @@ def _apply_env_overrides(config: GatewayConfig) -> None:
                     or getenv("QQ_HOME_CHANNEL_THREAD_ID")
                     or None
                 ),
+            )
+
+    # NapCat (OneBot v11 QQ bridge)
+    napcat_url = getenv("NAPCAT_URL")
+    if napcat_url:
+        if Platform.NAPCAT not in config.platforms:
+            config.platforms[Platform.NAPCAT] = PlatformConfig()
+        config.platforms[Platform.NAPCAT].enabled = True
+        extra = config.platforms[Platform.NAPCAT].extra
+        extra["napcat_url"] = napcat_url.rstrip("/")
+        napcat_host = getenv("NAPCAT_WEBHOOK_HOST")
+        if napcat_host:
+            extra["webhook_host"] = napcat_host
+        napcat_port = getenv("NAPCAT_WEBHOOK_PORT")
+        if napcat_port:
+            extra["webhook_port"] = int(napcat_port)
+        napcat_path = getenv("NAPCAT_WEBHOOK_PATH")
+        if napcat_path:
+            extra["webhook_path"] = napcat_path
+        napcat_allowed = getenv("NAPCAT_ALLOWED_USERS", "").strip()
+        if napcat_allowed:
+            extra["allow_from"] = napcat_allowed
+        napcat_groups = getenv("NAPCAT_GROUP_ALLOWED_USERS", "").strip()
+        if napcat_groups:
+            extra["group_allow_from"] = napcat_groups
+        napcat_reply_all = getenv("NAPCAT_REPLY_ALL_GROUPS", "").strip()
+        if napcat_reply_all:
+            extra["reply_all_groups"] = napcat_reply_all
+        napcat_dm = getenv("NAPCAT_DM_POLICY")
+        if napcat_dm:
+            extra["dm_policy"] = napcat_dm.strip().lower()
+        napcat_home = getenv("NAPCAT_HOME_CHANNEL", "").strip()
+        if napcat_home:
+            config.platforms[Platform.NAPCAT].home_channel = HomeChannel(
+                platform=Platform.NAPCAT,
+                chat_id=napcat_home,
+                name=getenv("NAPCAT_HOME_CHANNEL_NAME", "Home"),
             )
 
     # Yuanbao — YUANBAO_APP_ID preferred

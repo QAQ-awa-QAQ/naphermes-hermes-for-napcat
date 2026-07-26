@@ -139,6 +139,7 @@ RUN npm install --prefer-offline --no-audit --fetch-retries=5 && \
         npx playwright install --with-deps chromium --only-shell && break || \
         { [ "$i" = 3 ] && exit 1; echo "playwright install failed (attempt $i); retrying in 10s"; sleep 10; }; \
     done && \
+    rm -rf /var/lib/apt/lists/* && \
     npm cache clean --force
 
 # ---------- Layer-cached Python dependency install ----------

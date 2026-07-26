@@ -863,6 +863,14 @@ PLATFORM_HINTS = {
         "your response. Images are sent as native photos, and other files arrive as downloadable "
         "documents."
     ),
+    "napcat": (
+        "You are on QQ via NapCat, a Chinese instant messaging platform. "
+        "Messages are sent as plain text (markdown is NOT supported). "
+        "Keep responses concise and natural — use simple formatting like "
+        "numbered lists with plain symbols (1. 2. 3.) instead of markdown. "
+        "You CAN send images natively: include MEDIA:/absolute/path/to/file in "
+        "your response and the image will be uploaded and sent as a native QQ photo."
+    ),
     "yuanbao": (
         "You are on Yuanbao (腾讯元宝), a Chinese AI assistant platform. "
         "Markdown formatting is supported (code blocks, tables, bold/italic). "

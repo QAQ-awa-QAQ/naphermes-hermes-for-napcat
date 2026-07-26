@@ -29,8 +29,8 @@
 services:
   gateway:
     build: .
-    image: hermes-agent
-    container_name: hermes
+    image: naphermes:latest
+    container_name: naphermes
     restart: unless-stopped
     network_mode: host
     volumes:
@@ -61,8 +61,8 @@ services:
     command: ["gateway", "run"]
 
   dashboard:
-    image: hermes-agent
-    container_name: hermes-dashboard
+    image: naphermes:latest
+    container_name: naphermes-dashboard
     restart: unless-stopped
     network_mode: host
     depends_on:
